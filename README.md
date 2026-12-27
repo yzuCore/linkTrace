@@ -120,6 +120,17 @@ The list comes from [PhishTank](https://phishtank.org/), a free community projec
 connected to either. Each copy of linkTrace downloads its own list. Don't put the list in a repository or pass it on
 without checking [their terms](https://phishtank.org/terms.php).
 
+## In Actualic
+
+Actualic has its own copy of the engine in `security/linktrace`, without the server, command line or tracing. After
+committing a change here:
+
+```
+python tools/copy_to_actualic.py ../Actualic
+```
+
+`--check` says whether the copy matches, and changes nothing.
+
 ## Tests
 
 ```

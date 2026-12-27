@@ -7,8 +7,8 @@ import unittest
 from unittest.mock import patch
 
 from linktrace import SCAM, SUSPICIOUS, Engine, Store
-from linktrace.links import read
-from linktrace.tracer import MOST, TraceStopped, ask, public, resolve, trace
+from linktrace.links import public, read
+from linktrace.tracer import MOST, TraceStopped, ask, resolve, trace
 
 
 def answers(**places):

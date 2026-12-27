@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, field
 
-from linktrace import links, tracer
-from linktrace.lookalikes import WORDS, lookalike, mixed_letters, owner, well_known
+from . import links
+from .lookalikes import WORDS, lookalike, mixed_letters, owner, well_known
 
 CLEAR, SUSPICIOUS, SCAM = "clear", "suspicious", "scam"
 ORDER = {CLEAR: 0, SUSPICIOUS: 1, SCAM: 2}
@@ -43,7 +43,7 @@ class Engine:
     def __init__(self, store=None):
         self.store = store
 
-    def check(self, link, scope=None, *, shown=None, trace=False, follow=tracer.trace):
+    def check(self, link, scope=None, *, shown=None, trace=False, follow=None):
         """One link. `shown` is the text a masked link shows instead of itself. `trace` follows it, which visits the site."""
         link = links.read(link) if isinstance(link, str) else link
         result = Result(link.url, host=link.host)
@@ -51,6 +51,8 @@ class Engine:
         if decided is None and shown:
             self.compare(result, link, shown)
         if trace and decided is None and result.verdict != SCAM:
+            if follow is None:
+                from .tracer import trace as follow  # Only loaded for this: nothing else here can open a link.
             hops, stopped = follow(link)
             result.hops = [hop.url for hop in hops]
             for hop in hops:
@@ -100,7 +102,7 @@ class Engine:
             result.add(SUSPICIOUS, "lookalike", f"{where}This doesn't look like the real {found[0]}: {found[1]}.")
         elif mixed_letters(host):
             result.add(SUSPICIOUS, "mixed_letters", f"{where}The name mixes letters from different alphabets.")
-        if link.address and not tracer.public(link.address):
+        if link.address and not links.public(link.address):
             result.notes.append(Reason("local_address", f"{where}It's an address on a private network, not a public website."))
         elif link.address:
             result.add(SUSPICIOUS, "bare_address", f"{where}It's a bare number instead of a name, which real sites rarely use.")

@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from linktrace.links import SECOND_LEVEL, SHORTENERS, WELL_KNOWN, shared, site
+from .links import SECOND_LEVEL, SHORTENERS, WELL_KNOWN, shared, site
 
 # What people look for in the name, then the sites that really are theirs.
 BRANDS = {

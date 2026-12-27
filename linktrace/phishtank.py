@@ -10,8 +10,8 @@ import re
 import urllib.error
 import urllib.request
 
-from linktrace.links import SHARED, BadLink, read, shared
-from linktrace.lookalikes import well_known
+from .links import SHARED, BadLink, read, shared
+from .lookalikes import well_known
 
 LIST = "https://data.phishtank.com/data/{key}online-valid.csv.gz"
 WAIT = 2 * 3_600  # Without a key PhishTank allows 75 downloads in three days, and its list changes hourly.
@@ -87,10 +87,10 @@ def understand(data):
     return pages
 
 
-def update(store, *, force=False, fetch=download):
+def update(store, *, force=False, fetch=download, wait=WAIT, retry=RETRY):
     """Bring the list up to date if it's due. Gives back whether anything changed."""
     state, now = store.feed(), store.clock()
-    wait = RETRY if state["problem"] else WAIT
+    wait = retry if state["problem"] else wait
     if not force and state["tried"] is not None and 0 <= now - state["tried"] < wait:
         return False
     try:

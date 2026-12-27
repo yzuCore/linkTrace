@@ -4,14 +4,13 @@ The site does see a visit from this machine, and a one-time link may be used up.
 """
 
 import http.client
-import ipaddress
 import socket
 import ssl
 import threading
 import time
 from urllib.parse import urljoin
 
-from linktrace.links import BadLink, Link, read
+from linktrace.links import BadLink, Link, public, read
 
 MOST = 8
 TIMEOUT = 5
@@ -21,20 +20,6 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; linkTrace)", "Accept": "text/
 
 class TraceStopped(Exception):
     """Why the trail ended early. The message can be shown to people."""
-
-
-def public(address):
-    """Whether an address is on the open internet, including one hidden inside an IPv6 address."""
-    address = ipaddress.ip_address(address)
-    if address.version == 6:
-        inside = address.ipv4_mapped or address.sixtofour or (address.teredo or (None, None))[1]
-        if address in ipaddress.ip_network("64:ff9b::/96"):
-            inside = ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
-        if inside is not None and not public(inside):
-            return False
-        if address.ipv4_mapped:
-            return True
-    return address.is_global and not address.is_multicast
 
 
 def resolve(host, port):
