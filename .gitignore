@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.ruff_cache/
+# PhishTank's list is downloaded, never committed. Neither is anyone's data.
+*.csv
+*.csv.gz
+*.db
+*.db-*
+.env
