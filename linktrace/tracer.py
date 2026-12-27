@@ -52,7 +52,7 @@ class Pinned(http.client.HTTPConnection):
 
     def __init__(self, link, address, timeout):
         super().__init__(link.host.strip("[]"), link.port, timeout=timeout)
-        self.link, self.address = link, address
+        self.link, self.address, self.late = link, address, False
 
     def connect(self):
         self.sock = socket.create_connection((self.address, self.port), self.timeout)
@@ -60,6 +60,7 @@ class Pinned(http.client.HTTPConnection):
             self.sock = ssl.create_default_context().wrap_socket(self.sock, server_hostname=self.host)
 
     def hang_up(self):
+        self.late = True
         try:
             self.sock.shutdown(socket.SHUT_RDWR)
         except (AttributeError, OSError):
@@ -77,11 +78,13 @@ def ask(link, method, timeout):
         try:
             connection.request(method, link.path, headers=HEADERS)
             reply = connection.getresponse()
+            if connection.late:  # On Linux, an answer that was cut off looks like a complete one.
+                raise TimeoutError
             return reply.status, reply.headers.get("Location")
         except ssl.SSLCertVerificationError:
             raise TraceStopped("Its security certificate isn't valid.") from None
         except (OSError, http.client.HTTPException, ValueError) as error:
-            problem = error
+            problem = TimeoutError() if connection.late else error
         finally:
             deadline.cancel()
             connection.close()

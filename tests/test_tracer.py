@@ -133,7 +133,7 @@ class ConnectionTests(unittest.TestCase):
                 caller.sendall(b"X: y\r\n")
                 time.sleep(0.1)
         start = time.monotonic()
-        with self.assertRaises(TraceStopped):
+        with self.assertRaisesRegex(TraceStopped, "too long"):
             self.ask(self.serve(drip), 0.5)
         self.assertLess(time.monotonic() - start, 3)
 
