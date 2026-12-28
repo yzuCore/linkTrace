@@ -141,4 +141,6 @@ They use made-up lists and stand-in answers, so nothing is downloaded and no sca
 
 ## Licence
 
-linkTrace's own code doesn't have one yet.
+linkTrace's code is under the [Apache License 2.0](LICENSE). You can use, change and share it, including commercially, as long as you keep the licence and [NOTICE](NOTICE) and say what you changed. The linkTrace name and logos aren't included.
+
+PhishTank's data isn't part of linkTrace and has [its own terms](https://phishtank.org/terms.php).
